@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827"><title>TaskFlow — To-Do List</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="TaskFlow home"><span class="brand-mark">✓</span> TaskFlow</a>
+      <span class="local-pill"><i></i> Saved on this device</span>
+    </header>
+    <section class="hero">
+      <p class="eyebrow">YOUR PERSONAL WORKSPACE</p>
+      <h1>Make room for<br><span>what matters.</span></h1>
+      <p class="subhead">A calmer way to plan your day, one task at a time.</p>
+    </section>
+    <section class="panel" aria-label="Task manager">
+      <form id="task-form" class="composer">
+        <label class="sr-only" for="task-input">New task</label>
+        <input id="task-input" maxlength="160" placeholder="What needs to get done?" autocomplete="off" required>
+        <button class="add-btn" type="submit"><span>＋</span> Add task</button>
+      </form>
+      <div class="summary">
+        <div><span class="summary-label">YOUR TASKS</span><h2 id="task-count">0 tasks</h2></div>
+        <div class="progress-wrap"><div class="progress-meta"><span>Progress</span><strong id="progress-label">0%</strong></div><div class="progress-track"><div id="progress-bar"></div></div></div>
+      </div>
+      <nav class="filters" aria-label="Filter tasks">
+        <button class="filter active" data-filter="all">All <span id="all-count">0</span></button>
+        <button class="filter" data-filter="active">In progress <span id="active-count">0</span></button>
+        <button class="filter" data-filter="completed">Completed <span id="completed-count">0</span></button>
+      </nav>
+      <ul id="task-list" class="task-list" aria-live="polite"></ul>
+      <div id="empty-state" class="empty-state"><div class="empty-icon">✦</div><h3>Nothing on your list yet</h3><p>Add your first task above and make today count.</p></div>
+      <footer class="panel-footer"><span id="remaining-text">You're all caught up.</span><button id="clear-completed" class="clear-btn" type="button">Clear completed</button></footer>
+    </section>
+    <footer class="page-footer">Small steps. Meaningful progress. <span>✳</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
