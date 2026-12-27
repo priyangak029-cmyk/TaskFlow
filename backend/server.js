@@ -3,9 +3,12 @@ const express = require("express");
 const cors = require("cors");
 const Database = require("better-sqlite3");
 const path = require("path");
+const fs = require("fs");
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const db = new Database(path.join(__dirname, "tasks.db"));
+const dbPath = process.env.DB_PATH || path.join(__dirname, "tasks.db");
+fs.mkdirSync(path.dirname(dbPath), {recursive:true});
+const db = new Database(dbPath);
 db.pragma("journal_mode = WAL");
 db.exec(`
   CREATE TABLE IF NOT EXISTS tasks (
@@ -15,7 +18,8 @@ db.exec(`
     created_at TEXT NOT NULL
   )
 `);
-app.use(cors({ origin: process.env.CLIENT_ORIGIN ? process.env.CLIENT_ORIGIN.split(",") : true }));
+const allowedOrigins = process.env.CLIENT_ORIGIN ? process.env.CLIENT_ORIGIN.split(",").map(x => x.trim()) : true;
+app.use(cors({origin: allowedOrigins}));
 app.use(express.json({limit:"20kb"}));
 const toTask = row => row && ({id:row.id, title:row.title, completed:Boolean(row.completed), createdAt:row.created_at});
 app.get("/api/health", (_req,res) => res.json({status:"ok", service:"TaskFlow API"}));
@@ -44,4 +48,4 @@ app.delete("/api/tasks/:id", (req,res) => {
 });
 app.delete("/api/tasks", (_req,res) => res.json({deleted:db.prepare("DELETE FROM tasks WHERE completed=1").run().changes}));
 app.use((err,_req,res,_next) => { console.error(err); res.status(500).json({error:"Internal server error."}); });
-app.listen(port, () => console.log(`TaskFlow API listening on port ${port}`));
+app.listen(port, () => console.log(`TaskFlow API listening on port ${port}; database: ${dbPath}`));
