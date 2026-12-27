@@ -1,45 +1,52 @@
 # TaskFlow — Interactive To-Do List
 
-A responsive task manager with add, complete, delete, filters, progress tracking, and browser persistence. The frontend runs independently on static hosting, including GitHub Pages. An optional Node.js + Express + SQLite REST API is included for a separate backend deployment.
+A responsive task manager with add, complete, delete, filters, progress tracking, browser LocalStorage fallback, and an Express + SQLite API.
 
-## Frontend deployment (GitHub Pages)
+## Frontend (GitHub Pages)
 
 1. Open repository **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
+2. Choose **Deploy from a branch**.
 3. Select branch **main** and folder **/(root)**, then Save.
-4. Wait for GitHub Pages to publish the site.
 
-No build step is required. The frontend uses browser LocalStorage under `taskflow.tasks.v1`, so tasks persist after reload in the same browser/device.
+## Backend deployment
 
-## Backend and database
+GitHub Pages cannot run Node.js or SQLite. Deploy the `backend` folder to a Node.js host with a persistent disk.
+
+1. Create a Node.js web service connected to this repository.
+2. Set root directory to `backend`.
+3. Build command: `npm install`
+4. Start command: `npm start`
+5. Attach persistent storage and set `DB_PATH` to a file on that disk, e.g. `/var/data/tasks.db`.
+6. Set `CLIENT_ORIGIN` to your GitHub Pages origin, e.g. `https://priyangak029-cmyk.github.io`.
+7. Test `https://YOUR-BACKEND-URL/api/health`.
+
+Then edit `config.js` and set `window.TASKFLOW_API_URL = "https://YOUR-BACKEND-URL";`, commit, and reload the site. The status label displays **Synced with cloud** when the API is connected. If the API is unavailable, the app uses LocalStorage on that device.
+
+## Run backend locally
 
 Requires Node.js 18 or newer.
 
 ```bash
 cd backend
 npm install
-cp .env.example .env
 npm start
 ```
 
-The API listens on port 3000 by default and creates `backend/tasks.db` automatically.
-
-### API endpoints
+## API
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/health` | Health check |
 | GET | `/api/tasks` | List tasks |
-| POST | `/api/tasks` | Create task (`{"title":"..." }`) |
-| PATCH | `/api/tasks/:id` | Update title and/or completion |
+| POST | `/api/tasks` | Create task |
+| PATCH | `/api/tasks/:id` | Update task |
 | DELETE | `/api/tasks/:id` | Delete one task |
 | DELETE | `/api/tasks` | Delete completed tasks |
-
-GitHub Pages only hosts static frontend files; it cannot run Node.js or SQLite. The supplied frontend works without the API. To use server-side persistence, deploy the backend to a Node-compatible host with persistent disk storage and configure `CLIENT_ORIGIN` in `.env`.
 
 ## Files
 
 - `index.html` — page structure
 - `styles.css` — responsive styling
-- `app.js` — task interactions and LocalStorage
-- `backend/` — optional Express API and SQLite persistence
+- `config.js` — backend URL configuration
+- `app.js` — UI, API integration, and LocalStorage fallback
+- `backend/` — Express API and SQLite database
